@@ -5,6 +5,7 @@
   const menuButton = document.querySelector(".menu-toggle");
   const navigation = document.querySelector("#navigation");
   const desktop = window.matchMedia("(min-width: 768px)");
+  const desktopPreviews = window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function initMenu() {
@@ -196,90 +197,38 @@
     });
   }
 
-  function initHoverPreviews(root = document) {
-    const images = [...root.querySelectorAll("img[data-animated-src]")];
-    if (!images.length) return () => {};
-    const controller = new AbortController();
-    const options = { signal: controller.signal };
-    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const touchScroll = window.matchMedia("(hover: none) and (pointer: coarse)");
-    const scrollTarget = root === document ? window : root;
-    let stopTimer;
-    const stopImage = (image) => {
-      if (image.getAttribute("src") !== image.dataset.posterSrc) image.src = image.dataset.posterSrc;
-    };
-    const reset = () => {
-      window.clearTimeout(stopTimer);
-      images.forEach(stopImage);
-    };
-
-    function canPlay(image) {
-      if (reducedMotion.matches || document.hidden) return false;
-      const activeDialog = document.querySelector("dialog[open]");
-      return !activeDialog || activeDialog.contains(image);
-    }
-
-    function play(image) {
-      if (image.getAttribute("src") !== image.dataset.animatedSrc) image.src = image.dataset.animatedSrc;
-    }
-
-    function isVisible(image) {
-      const rect = image.getBoundingClientRect();
-      const clip = root === document
-        ? { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth }
-        : root.getBoundingClientRect();
-      const top = Math.max(0, clip.top);
-      const bottom = Math.min(window.innerHeight, clip.bottom);
-      if (bottom <= top) return false;
-      const visibleHeight = Math.min(rect.bottom, bottom) - Math.max(rect.top, top);
-      return rect.width > 0 && rect.height > 0 &&
-        visibleHeight > Math.min(rect.height, bottom - top) * .15 &&
-        rect.right > Math.max(0, clip.left) && rect.left < Math.min(window.innerWidth, clip.right);
-    }
-
-    function onScroll() {
-      if (!touchScroll.matches) return;
-      images.forEach((image) => {
-        if (canPlay(image) && isVisible(image)) play(image);
-        else stopImage(image);
+  function initHoverPreviews() {
+    document.querySelectorAll(".project-card__preview img[data-animated-src]").forEach((image) => {
+      const card = image.closest(".project-card");
+      const stop = () => resetAnimatedPreviews(card);
+      card.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch" || !desktopPreviews.matches ||
+            reducedMotion.matches || document.hidden || document.querySelector("dialog[open]")) return;
+        image.src = image.dataset.animatedSrc;
       });
-      window.clearTimeout(stopTimer);
-      stopTimer = window.setTimeout(reset, 180);
-    }
-
-    images.forEach((image) => {
-      const target = image.closest(".project-card") || image.closest(".media");
-      const stop = () => stopImage(image);
-      // Мышь запускает анимацию наведением, сенсорный экран — прокруткой.
-      target.addEventListener("pointerenter", (event) => {
-        if (event.pointerType === "touch" || !canHover.matches || !canPlay(image)) return;
-        play(image);
-      }, options);
-      target.addEventListener("pointerleave", stop, options);
-      target.addEventListener("pointercancel", stop, options);
-      image.addEventListener("error", () => {
-        if (image.getAttribute("src") === image.dataset.animatedSrc) stop();
-      }, options);
+      card.addEventListener("pointerleave", stop);
+      card.addEventListener("pointercancel", stop);
+      image.addEventListener("error", stop);
     });
-    scrollTarget.addEventListener("scroll", onScroll, { ...options, passive: true });
-    scrollTarget.addEventListener("scrollend", () => { if (touchScroll.matches) reset(); }, options);
-    window.addEventListener("blur", reset, options);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); }, options);
-    reducedMotion.addEventListener("change", reset, options);
-    canHover.addEventListener("change", reset, options);
-    touchScroll.addEventListener("change", reset, options);
-    return () => { controller.abort(); reset(); };
+    const reset = () => resetAnimatedPreviews();
+    window.addEventListener("blur", reset);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
+    reducedMotion.addEventListener("change", reset);
+    desktopPreviews.addEventListener("change", reset);
   }
 
   let modalPreviewRun = 0;
 
   function initModalPreview(image) {
-    if (!image?.dataset.onceSrc) return () => {};
-    // Modal uses a single-pass GIF; hover and scroll remain exclusive to the card.
+    if (!image?.dataset.onceSrc || !desktopPreviews.matches) return () => {};
+    // Play the single-pass preview only on a desktop with a precise pointer.
     delete image.dataset.animatedSrc;
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    const stop = () => { image.src = image.dataset.posterSrc; };
+    const stop = () => {
+      if (image.getAttribute("src") !== image.dataset.posterSrc) image.src = image.dataset.posterSrc;
+    };
+    desktopPreviews.addEventListener("change", stop, options);
     image.addEventListener("error", () => {
       if (image.getAttribute("src") !== image.dataset.posterSrc) stop();
     }, options);
@@ -560,6 +509,11 @@
         previewImage.loading = "eager";
         cover.replaceChildren(preview);
       }
+      // Activate only the demos in the open case. Mobile keeps the static PNGs.
+      description.querySelectorAll("picture source[data-demo]").forEach((source) => {
+        source.media = desktopPreviews.media + " and (prefers-reduced-motion: no-preference)";
+        source.srcset = source.dataset.demo;
+      });
       initComparisons(description);
       content.replaceChildren(description);
       initImages(dialog);

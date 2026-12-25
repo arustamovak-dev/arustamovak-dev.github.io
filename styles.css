@@ -458,17 +458,17 @@ body.is-modal-open { position: fixed; top: var(--modal-scroll-offset); inset-inl
 @media (min-width: 768px) {
   .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 3rem; }
   .project-card { padding: 1rem; }
-  :is(.projects > .project-card:first-child, .project-card--course).is-interactive {
+  :is(.projects > .project-card:first-child, .project-card--wide, .project-card--course).is-interactive {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     gap: clamp(1.25rem, 3vw, 3rem);
     align-items: center;
   }
-  :is(.projects > .project-card:first-child, .project-card--course).is-interactive .project-card__info {
+  :is(.projects > .project-card:first-child, .project-card--wide, .project-card--course).is-interactive .project-card__info {
     padding: .5rem clamp(.5rem, 1.5vw, 1.5rem) .5rem 0;
   }
-  :is(.projects > .project-card:first-child, .project-card--course) .project-card__title {
+  :is(.projects > .project-card:first-child, .project-card--wide, .project-card--course) .project-card__title {
     font-size: clamp(1.375rem, 5.7cqi, 2rem);
   }
   .project-card__preview { aspect-ratio: 1280 / 832; }
@@ -804,3 +804,16 @@ body.is-modal-open { position: fixed; top: var(--modal-scroll-offset); inset-inl
   .comparison__bar, .comparison__expand { font-size: .8125rem; }
   .comparison__divider svg { width: 21px; }
 }
+
+/* По карману */
+[data-logo-shape="pocket"] { object-fit: cover; object-position: left; }
+#project-po-karmanu .project-card__preview { aspect-ratio: 1280 / 832; }
+#project-po-karmanu .project-card__preview img { height: 100%; }
+.pocket-links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin-top: 1rem; }
+.pocket-links a { min-height: 44px; }
+.pocket-screens { display: flex; justify-content: center; gap: clamp(.75rem, 4cqi, 2rem); margin-top: 1.5rem; }
+.pocket-screens .case-figure { flex: 1; }
+.pocket-screens .case-figure:not(:only-child) { max-width: 17.5rem; }
+.pocket-screens .case-image-link { overflow: hidden; border-radius: clamp(.625rem, 3cqi, 1.5rem); }
+.pocket-screens .case-image { border-radius: 0; }
+.pocket-screens figcaption { text-align: center; }
