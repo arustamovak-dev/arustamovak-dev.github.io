@@ -398,21 +398,147 @@
     };
   }
 
+  function plainClick(event) {
+    return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+  }
+
+  function initComparisons(root) {
+    for (const link of root.querySelectorAll("a[data-compare]")) {
+      const image = link.querySelector("img");
+      // Both screens are in a single PNG. Coordinates exclude the frame and labels.
+      const [top, before, after, width, height] = link.dataset.crop.split(" ").map(Number);
+      const fullWidth = Number(image.getAttribute("width"));
+      const comparison = document.createElement("div");
+      comparison.className = "comparison";
+      comparison.innerHTML = `
+        <div class="comparison__bar">
+          <span>До</span>
+          <span>После</span>
+        </div>
+        <div class="comparison__stage">
+          <div class="comparison__screen media"></div>
+          <div class="comparison__screen media"></div>
+          <div class="comparison__divider" aria-hidden="true">
+            <span><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l-6 6 6 6m8-12 6 6-6 6"/></svg></span>
+          </div>
+          <input type="range" min="0" max="100" value="50" step="1">
+        </div>`;
+      const stage = comparison.querySelector(".comparison__stage");
+      stage.style.aspectRatio = width + " / " + height;
+      stage.querySelectorAll(".comparison__screen").forEach((frame, i) => {
+        const part = image.cloneNode(false);
+        part.className = "";
+        part.alt = "";
+        part.draggable = false;
+        part.style.width = (100 * fullWidth / width) + "%";
+        part.style.left = (-100 * (i ? after : before) / width) + "%";
+        const offsetY = i && link.dataset.afterTop ? Number(link.dataset.afterTop) : top;
+        part.style.top = (-100 * offsetY / height) + "%";
+        frame.append(part);
+      });
+
+      const range = stage.querySelector("input");
+      range.setAttribute("aria-label", link.dataset.compare + ". Сравнение до и после редизайна");
+      function updateSplit() {
+        stage.style.setProperty("--split", range.value + "%");
+        range.setAttribute("aria-valuetext", "До " + range.value + "%, после " + (100 - range.value) + "%");
+      }
+      range.addEventListener("input", updateSplit);
+      updateSplit();
+
+      link.before(comparison);
+      link.dataset.alt = image.alt;
+      link.className = "comparison__expand";
+      link.replaceChildren(link.querySelector(".comparison-open"));
+      comparison.querySelector(".comparison__bar").children[0].after(link);
+    }
+  }
+
+  function initImageViewer(content) {
+    const viewer = document.querySelector(".image-viewer");
+    const canvas = viewer.querySelector(".image-viewer__canvas");
+    const image = canvas.querySelector("img");
+    const zoom = viewer.querySelector(".image-viewer__zoom");
+
+    function toggleZoom(event) {
+      const rect = image.getBoundingClientRect();
+      const atPoint = event.target === image;
+      const x = atPoint ? (event.clientX - rect.left) / rect.width : .5;
+      const y = atPoint ? (event.clientY - rect.top) / rect.height : 0;
+      const enlarged = canvas.classList.toggle("is-zoomed");
+      zoom.textContent = enlarged ? "Уменьшить" : "Увеличить";
+      zoom.setAttribute("aria-pressed", String(enlarged));
+      canvas.scrollLeft = x * image.offsetWidth - canvas.clientWidth / 2;
+      canvas.scrollTop = y * image.offsetHeight - canvas.clientHeight / 2;
+    }
+
+    content.addEventListener("click", event => {
+      const link = event.target.closest(".case-image-link, .comparison__expand");
+      if (!link || !plainClick(event)) return;
+      event.preventDefault();
+      image.alt = link.dataset.alt || link.querySelector("img").alt;
+      image.src = link.href;
+      viewer.showModal();
+      canvas.scrollTo(0, 0);
+    });
+    zoom.addEventListener("click", toggleZoom);
+    image.addEventListener("click", toggleZoom);
+    viewer.querySelector(".image-viewer__close").addEventListener("click", () => viewer.close());
+    canvas.addEventListener("click", event => { if (event.target === canvas) viewer.close(); });
+    viewer.addEventListener("close", () => {
+      canvas.classList.remove("is-zoomed");
+      zoom.textContent = "Увеличить";
+      zoom.setAttribute("aria-pressed", "false");
+      image.removeAttribute("src");
+    });
+    return viewer;
+  }
+
   function initProjectDialogs() {
     const dialog = document.querySelector("#project-dialog");
     const title = document.querySelector("#project-dialog-title");
     const content = document.querySelector("#project-dialog-content");
+    const next = document.querySelector("#next-case");
+    const pageTitle = document.title;
+    const projects = [];
+    let active = null;
     let disposeNavigation = () => {};
     let disposePreviews = () => {};
     const controller = createDialogController(dialog, title, () => {
       disposePreviews();
       disposeNavigation();
       content.replaceChildren();
+      document.title = pageTitle;
+      const previous = active;
+      active = null;
+      if (location.hash !== previous.trigger.hash) return;
+      if (history.state?.fromPortfolio) {
+        history.back();
+      } else {
+        const section = previous.card.closest("section");
+        history.replaceState(null, "", "#" + section.id);
+        previous.card.scrollIntoView({ block: "center", behavior: "instant" });
+      }
     });
     if (!controller) return;
+    const viewer = initImageViewer(content);
 
-    function openProject(card, trigger) {
-      if (document.querySelector("dialog[open]")) return;
+    function syncProject() {
+      const project = projects.find(item => item.trigger.hash === location.hash);
+      if (project === active) return;
+      if (viewer.open) viewer.close();
+      if (!project) {
+        if (dialog.open) dialog.close();
+        return;
+      }
+      active = project;
+      disposeNavigation();
+      disposePreviews();
+      const { card, trigger } = project;
+      const following = projects[(projects.indexOf(project) + 1) % projects.length];
+      next.href = following.trigger.hash;
+      next.querySelector("strong").textContent = following.trigger.textContent;
+      document.title = trigger.textContent + " — Екатерина Батина";
       resetAnimatedPreviews(card);
       title.textContent = card.querySelector("h3").textContent;
       title.classList.remove("has-logo");
@@ -434,9 +560,14 @@
         previewImage.loading = "eager";
         cover.replaceChildren(preview);
       }
+      initComparisons(description);
       content.replaceChildren(description);
       initImages(dialog);
-      controller.open(trigger);
+      if (!dialog.open) controller.open(trigger);
+      else {
+        dialog.scrollTop = 0;
+        title.focus({ preventScroll: true });
+      }
       disposeNavigation = initCaseNavigation(dialog, description);
       disposePreviews = initModalPreview(previewImage);
     }
@@ -446,20 +577,34 @@
       if (!details) return;
       const summary = details.querySelector("summary");
       const heading = summary.querySelector("h3");
-      const trigger = document.createElement("button");
-      trigger.type = "button";
+      const trigger = document.createElement("a");
+      trigger.href = "#" + details.id;
       trigger.className = "project-card__title-button";
       trigger.textContent = heading.textContent;
       trigger.setAttribute("aria-label", summary.getAttribute("aria-label"));
       trigger.setAttribute("aria-haspopup", "dialog");
       trigger.setAttribute("aria-controls", dialog.id);
-      trigger.addEventListener("click", () => openProject(card, trigger));
+      projects.push({ card, trigger });
+      trigger.addEventListener("click", event => {
+        if (!plainClick(event)) return;
+        event.preventDefault();
+        history.pushState({ fromPortfolio: true }, "", trigger.hash);
+        syncProject();
+      });
       heading.replaceChildren(trigger);
-      // Без JavaScript открытые кейсы раскрываются под карточкой; NDA остаётся статичной.
+      // Без JavaScript открытые кейсы раскрываются под карточкой; незавершённые работы остаются статичными.
       details.before(...summary.children);
       details.hidden = true;
       card.classList.add("is-interactive");
     });
+    next.addEventListener("click", event => {
+      if (!plainClick(event)) return;
+      event.preventDefault();
+      history.replaceState(history.state, "", next.hash);
+      syncProject();
+    });
+    window.addEventListener("hashchange", syncProject);
+    syncProject();
   }
 
   function initReveal() {

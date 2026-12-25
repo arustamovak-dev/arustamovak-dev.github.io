@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 832" fill="none">
+  <defs>
+    <linearGradient id="frame" x2="0.88" y2="1">
+      <stop stop-color="#f8fbff"/><stop offset=".18" stop-color="#99a2b3"/>
+      <stop offset=".56" stop-color="#404655"/><stop offset=".8" stop-color="#e6ebf7"/><stop offset="1" stop-color="#424754"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#5a6170"/><stop offset=".004" stop-color="#f7fcff"/>
+      <stop offset=".012" stop-color="#a1a7b5"/><stop offset=".026" stop-color="#545965"/>
+      <stop offset=".056" stop-color="#c5cbd6"/><stop offset=".19" stop-color="#eceff7"/>
+      <stop offset=".43" stop-color="#c0c6d0"/><stop offset=".69" stop-color="#959ba7"/>
+      <stop offset=".88" stop-color="#bbc2cd"/><stop offset=".948" stop-color="#969dab"/>
+      <stop offset=".978" stop-color="#4a505b"/><stop offset=".991" stop-color="#cfd4e0"/>
+      <stop offset=".997" stop-color="#fff"/><stop offset="1" stop-color="#525c6b"/>
+    </linearGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop stop-color="#272d38" stop-opacity="0"/><stop offset=".37" stop-color="#262d38" stop-opacity=".14"/>
+      <stop offset=".7" stop-color="#1f232b" stop-opacity=".45"/><stop offset="1" stop-color="#12151d" stop-opacity=".97"/>
+    </linearGradient>
+    <linearGradient id="grip">
+      <stop stop-color="#464b58"/><stop offset=".045" stop-color="#a3aab6"/><stop offset=".15" stop-color="#cacfd8"/>
+      <stop offset=".57" stop-color="#aeb4c2"/><stop offset=".94" stop-color="#9096a1"/><stop offset="1" stop-color="#353841"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#0d1733" stop-opacity=".85"/><stop offset=".7" stop-color="#0d1733" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#0d1733" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lens">
+      <stop stop-color="#081328"/><stop offset=".48" stop-color="#162443"/><stop offset=".68" stop-color="#090e18"/><stop offset="1" stop-color="#1c1e28"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="640" cy="722" rx="639" ry="66" fill="url(#shadow)" opacity=".55"/>
+  <ellipse cx="640" cy="716" rx="611" ry="18" fill="url(#shadow)"/>
+  <ellipse cx="640" cy="716" rx="552" ry="6" fill="url(#shadow)"/>
+  <!-- Display shell and hinge -->
+  <rect x="153" y="91" width="974" height="603" rx="29" fill="url(#frame)" stroke="#515969" stroke-width="2"/>
+  <rect x="156" y="94" width="968" height="598" rx="26" fill="#06070a" stroke="#181a21" stroke-width="2"/>
+  <rect x="160" y="98" width="960" height="590" rx="23" fill="#08090c" stroke="#1b1b20"/>
+  <rect x="173" y="115" width="934" height="542" fill="#0f1320"/>
+  <circle cx="640" cy="105" r="5" fill="#010206"/>
+  <circle cx="640" cy="105" r="3.3" fill="url(#lens)"/>
+  <circle cx="641" cy="104" r=".9" fill="#7092be"/>
+  <path d="M157 661h966v24H157z" fill="#111217"/>
+  <path d="M157 661h966" stroke="#202126"/>
+  <path d="M173 680h934" stroke="#010204" stroke-width="6"/>
+  <!-- Brushed metal base -->
+  <path id="base" d="M65 682h1150v8c0 15-24 26-61 26H126c-37 0-61-11-61-26z" fill="url(#edge)"/>
+  <path d="M65 682h1150v8c0 15-24 26-61 26H126c-37 0-61-11-61-26z" fill="url(#lip)"/>
+  <path d="M66 682h1148" stroke="#f8fbff" stroke-width="2"/>
+  <path d="M535 682h210c0 10-6 14-16 14H551c-10 0-16-4-16-14" fill="url(#grip)" stroke="#747b8a"/>
+  <path d="M549 696h182" stroke="#f8fbff" opacity=".8"/>
+  <path d="M83 707q16 8 45 8h1024q29 0 45-8" stroke="#171a21" opacity=".6"/>
+</svg>
