@@ -213,6 +213,36 @@ a[aria-disabled="true"] { cursor: default; }
   :root { --page-padding: 1rem; }
 }
 @media (max-width: 767px) {
+  .contact { padding-block: 2rem 1.25rem; }
+  .contact__inner {
+    grid-template-columns: minmax(0, 1fr) clamp(3.75rem, 20vw, 5rem);
+    gap: 1.25rem .75rem;
+  }
+  .contact__content { display: contents; }
+  .contact__intro h2 { font-size: clamp(1.5rem, 8vw, 2.25rem); }
+  .contact__picture { grid-area: 1 / 2; width: 100%; margin: 0; }
+  .contact__links { grid-column: 1 / -1; gap: 0; }
+  .contact__item {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: .75rem;
+  }
+  .contact__item + .contact__item { border-top: 1px solid var(--color-surface-hover); }
+  .contact__item .text-link {
+    justify-self: end;
+    align-items: center;
+    text-align: right;
+    padding-block: .875rem;
+  }
+  .footer__inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-block: 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  }
+  .footer__inner .text-link { flex: none; }
   .hero {
     min-height: 100vh;
     min-height: 100dvh;
