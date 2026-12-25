@@ -426,7 +426,8 @@
       if (!link || !plainClick(event)) return;
       event.preventDefault();
       image.alt = link.dataset.alt || link.querySelector("img").alt;
-      image.src = link.href;
+      const demo = link.querySelector("picture img");
+      image.src = demo?.currentSrc || link.href;
       viewer.showModal();
       canvas.scrollTo(0, 0);
     });
@@ -441,6 +442,30 @@
       image.removeAttribute("src");
     });
     return viewer;
+  }
+
+  function initCaseDemos(dialog, description) {
+    const sources = description.querySelectorAll("picture source[data-demo]");
+    if (!sources.length) return () => {};
+    function activate(picture) {
+      const source = picture.querySelector("source[data-demo]");
+      source.media = "(prefers-reduced-motion: no-preference)";
+      source.srcset = source.dataset.demo;
+    }
+    if (!("IntersectionObserver" in window)) {
+      sources.forEach(source => activate(source.parentElement));
+      return () => {};
+    }
+    // Load each GIF once, just before it enters the case viewport.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        activate(entry.target);
+      }
+    }, { root: dialog, rootMargin: "300px 0px" });
+    sources.forEach(source => observer.observe(source.parentElement));
+    return () => observer.disconnect();
   }
 
   function initProjectDialogs() {
@@ -509,11 +534,6 @@
         previewImage.loading = "eager";
         cover.replaceChildren(preview);
       }
-      // Activate only the demos in the open case. Mobile keeps the static PNGs.
-      description.querySelectorAll("picture source[data-demo]").forEach((source) => {
-        source.media = desktopPreviews.media + " and (prefers-reduced-motion: no-preference)";
-        source.srcset = source.dataset.demo;
-      });
       initComparisons(description);
       content.replaceChildren(description);
       initImages(dialog);
@@ -523,7 +543,9 @@
         title.focus({ preventScroll: true });
       }
       disposeNavigation = initCaseNavigation(dialog, description);
-      disposePreviews = initModalPreview(previewImage);
+      const disposeCover = initModalPreview(previewImage);
+      const disposeDemos = initCaseDemos(dialog, description);
+      disposePreviews = () => { disposeCover(); disposeDemos(); };
     }
 
     document.querySelectorAll(".project-card").forEach((card) => {

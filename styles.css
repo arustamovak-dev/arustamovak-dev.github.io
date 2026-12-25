@@ -183,8 +183,6 @@ a[aria-disabled="true"] { cursor: default; }
 .footer { background: var(--color-bg); color: var(--color-text); }
 .footer__inner { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 1.5rem; border-top: 1px solid var(--color-border); font-size: .875rem; }
 .footer__inner p { color: var(--color-muted); }
-.footer__credits { display: grid; gap: .25rem; }
-.footer__credit { font-size: .8125rem; }
 .footer .text-link[href] { text-decoration: none; }
 .is-reveal-ready { transition: opacity var(--normal) var(--ease-standard), transform var(--slow) var(--ease-out); }
 .is-reveal-ready:not(.is-visible) { opacity: .72; }
@@ -624,7 +622,7 @@ body.is-modal-open { position: fixed; top: var(--modal-scroll-offset); inset-inl
 .tsum-stats p { color: var(--color-muted); text-wrap: pretty; }
 .tsum-stats h4 {
   margin: 0 0 .625rem;
-  font-size: clamp(1.25rem, 3cqi, 1.5rem);
+  font-size: clamp(2rem, 5cqi, 2.75rem);
   font-weight: 500;
   letter-spacing: -.02em;
   line-height: 1.2;
@@ -807,13 +805,12 @@ body.is-modal-open { position: fixed; top: var(--modal-scroll-offset); inset-inl
 
 /* По карману */
 [data-logo-shape="pocket"] { object-fit: cover; object-position: left; }
+.pocket-case picture { display: block; }
 #project-po-karmanu .project-card__preview { aspect-ratio: 1280 / 832; }
 #project-po-karmanu .project-card__preview img { height: 100%; }
-.pocket-links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin-top: 1rem; }
-.pocket-links a { min-height: 44px; }
 .pocket-screens { display: flex; justify-content: center; gap: clamp(.75rem, 4cqi, 2rem); margin-top: 1.5rem; }
 .pocket-screens .case-figure { flex: 1; }
-.pocket-screens .case-figure:not(:only-child) { max-width: 17.5rem; }
+.pocket-screens .case-figure:has(img[width="390"]) { max-width: 17.5rem; }
 .pocket-screens .case-image-link { overflow: hidden; border-radius: clamp(.625rem, 3cqi, 1.5rem); }
 .pocket-screens .case-image { border-radius: 0; }
 .pocket-screens figcaption { text-align: center; }
