@@ -213,11 +213,30 @@ a[aria-disabled="true"] { cursor: default; }
 @media (max-width: 374px) {
   :root { --page-padding: 1rem; }
 }
-@media (max-width: 767px) and (max-height: 740px) {
-  .hero { gap: 1rem; padding-bottom: 1.5rem; }
-  .hero__badge { width: clamp(7rem, 21svh, 10rem); }
+@media (max-width: 767px) {
+  .hero {
+    min-height: 100vh;
+    min-height: 100dvh;
+    grid-template-rows: auto 1fr;
+    gap: clamp(1rem, 2.5svh, 1.75rem);
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+  .hero__content { align-self: center; }
+  .hero__badge { width: clamp(7rem, calc(48dvh - 13rem), 14.5rem); }
+  .hero__description { font-size: 1.0625rem; line-height: 1.42; text-wrap: pretty; }
   .hero__description, .hero__actions { margin-top: 1rem; }
   .hero__greeting { margin-bottom: .5rem; }
+}
+@media (max-width: 767px) and (max-height: 780px) {
+  .hero__description { font-size: 1rem; line-height: 1.375; }
+  .hero__title { font-size: 2.5rem; }
+  .hero__description p + p { margin-top: .625rem; }
+}
+@media (max-width: 767px) and (max-height: 620px) {
+  .hero { gap: .75rem; padding-bottom: .75rem; }
+  .hero__badge { width: 6rem; }
+  .hero__title { font-size: 2.25rem; }
+  .hero__description, .hero__actions { margin-top: .75rem; }
 }
 @media (min-width: 480px) {
   .hero__title { font-size: clamp(3rem, 1.78rem + 4.65vw, 4rem); }
